@@ -1,0 +1,469 @@
+﻿@model doremiredoWebApp.Models.ViewModels.HomePageViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container-fluid">
+    <h1 class="mb-4">
+        <i class="fas fa-music"></i> doremiredo
+    </h1>
+
+    <!-- Statistics Cards with Profit -->
+    <div class="row mb-4">
+        <!-- Existing Student Card -->
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Active Students</h6>
+                            <h2 class="mb-0">@Model.TotalActiveStudents</h2>
+                        </div>
+                        <i class="fas fa-users fa-3x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Existing Courses Card -->
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Active Courses</h6>
+                            <h2 class="mb-0">@Model.TotalCourses</h2>
+                        </div>
+                        <i class="fas fa-book fa-3x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Revenue Card -->
+        <div class="col-md-3">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Monthly Revenue</h6>
+                            <h2 class="mb-0">@Model.MonthlyRevenue.ToString("C")</h2>
+                            <small class="text-white-50">Yearly: @Model.YearlyRevenue.ToString("C")</small>
+                        </div>
+                        <i class="fas fa-dollar-sign fa-3x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Expenses Card -->
+        <div class="col-md-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Monthly Expenses</h6>
+                            <h2 class="mb-0">@Model.MonthlyExpenses.ToString("C")</h2>
+                            <small class="text-white-50">Yearly: @Model.YearlyExpenses.ToString("C")</small>
+                        </div>
+                        <i class="fas fa-receipt fa-3x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profit Row -->
+    <div class="row mb-4">
+        <!-- Monthly Profit Card -->
+        <div class="col-md-6">
+            <div class="card @(Model.MonthlyProfit >= 0 ? "bg-gradient-success" : "bg-gradient-danger") text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">
+                                <i class="fas fa-chart-line"></i> Monthly Profit
+                            </h6>
+                            <h2 class="mb-0">@Model.MonthlyProfit.ToString("C")</h2>
+                            <div class="mt-2">
+                                <small>
+                                    Margin: @Model.ProfitMargin.ToString("F1")%
+                                    @if (Model.ProfitMargin >= 0)
+                                    {
+                                        <i class="fas fa-arrow-up"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="fas fa-arrow-down"></i>
+                                    }
+                                </small>
+                            </div>
+                            <small class="text-white-50">
+                                Revenue: @Model.MonthlyRevenue.ToString("C") |
+                                Expenses: @Model.MonthlyExpenses.ToString("C")
+                            </small>
+                        </div>
+                        <i class="fas fa-hand-holding-usd fa-3x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Yearly Profit Card -->
+        <div class="col-md-6">
+            <div class="card @(Model.YearlyProfit >= 0 ? "bg-gradient-success" : "bg-gradient-danger") text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">
+                                <i class="fas fa-calendar-alt"></i> Year-to-Date Profit
+                            </h6>
+                            <h2 class="mb-0">@Model.YearlyProfit.ToString("C")</h2>
+                            <div class="mt-2">
+                                <small>
+                                    Monthly Average: @((Model.YearlyProfit / (DateTime.Now.Month)).ToString("C"))
+                                </small>
+                            </div>
+                            <small class="text-white-50">
+                                Revenue: @Model.YearlyRevenue.ToString("C") |
+                                Expenses: @Model.YearlyExpenses.ToString("C")
+                            </small>
+                        </div>
+                        <i class="fas fa-chart-bar fa-3x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="btn-group">
+                <a asp-controller="Schedules" asp-action="Create" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Add Schedule
+                </a>
+                <a asp-controller="Payments" asp-action="Create" class="btn btn-success">
+                    <i class="fas fa-dollar-sign"></i> Record Payment
+                </a>
+                <a asp-controller="Students" asp-action="Create" class="btn btn-info">
+                    <i class="fas fa-user-plus"></i> Add Student
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Calendar and Alerts Row -->
+    <div class="row">
+        <!-- Calendar Column -->
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5><i class="fas fa-calendar-alt"></i> Schedule Calendar</h5>
+                </div>
+                <div class="card-body">
+                    <div id="calendar"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Alerts Column -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h5><i class="fas fa-bell"></i> Payment Alerts</h5>
+                </div>
+                <div class="card-body" style="max-height: 600px; overflow-y: auto;">
+                    @if (!Model.PaymentAlerts.Any())
+                    {
+                        <div class="alert alert-success">
+                            <i class="fas fa-check-circle"></i> No payment alerts! Everything is up to date.
+                        </div>
+                    }
+                    else
+                    {
+                        foreach (var alert in Model.PaymentAlerts)
+                        {
+                            <div class="alert @(alert.AlertType == "Overdue" ? "alert-danger" : "alert-warning") mb-2">
+                                <strong>
+                                    @if (alert.AlertType == "Overdue")
+                                    {
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="fas fa-clock"></i>
+                                    }
+                                    @alert.AlertType!
+                                </strong>
+                                <br />
+                                <small>
+                                    <strong>@alert.StudentName</strong> - @alert.CourseName<br />
+                                    Amount: @alert.Amount.ToString("C")<br />
+                                    Due: @alert.DueDate.ToString("MMM dd, yyyy")<br />
+                                    @(alert.AlertType == "Overdue" ? "Overdue by" : "Due in") @Math.Abs(alert.DaysRemaining) days
+                                </small>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profit Trend Chart -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5><i class="fas fa-chart-line"></i> Profit Trend (Last 6 Months)</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="profitTrendChart" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+                // Initialize FullCalendar
+        document.addEventListener('DOMContentLoaded', function() {
+            var calendarEl = document.getElementById('calendar');
+            var calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'timeGridWeek',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'timeGridWeek,timeGridDay'
+                },
+                events: '/Home/GetCalendarEvents',
+                // Custom event rendering - just time and student name
+                eventContent: function(arg) {
+                    // Create custom HTML for each event
+                    var html = '';
+
+                    // Time (24-hour format)
+                    if (arg.event.start) {
+                        var timeStr = arg.event.start.toLocaleTimeString('en-GB', {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            hour12: false
+                        });
+                        var endTimeStr = arg.event.end ? arg.event.end.toLocaleTimeString('en-GB', {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            hour12: false
+                        }) : '';
+                        html += '<div class="fc-event-time">' + timeStr + ' - ' + endTimeStr + '</div>';
+                    }
+
+                    // Student name (title)
+                    var title = arg.event.title;
+                    if (title.length > 25) {
+                        title = title.substring(0, 23) + '…';
+                    }
+                    html += '<div class="fc-event-title">' + title + '</div>';
+
+                    return { html: html };
+                },
+                eventDidMount: function(info) {
+                    // Add tooltip with full details
+                    var tooltip = info.event.title;
+                    if (info.event.extendedProps.courseName) {
+                        tooltip += '\n📚 ' + info.event.extendedProps.courseName;
+                    }
+                    if (info.event.extendedProps.instructor) {
+                        tooltip += '\n👨‍🏫 ' + info.event.extendedProps.instructor;
+                    }
+                    if (info.event.extendedProps.location) {
+                        tooltip += '\n📍 ' + info.event.extendedProps.location;
+                    }
+                    if (info.event.extendedProps.description) {
+                        tooltip += '\n📝 ' + info.event.extendedProps.description;
+                    }
+                    $(info.el).attr('title', tooltip);
+
+                    // Check if event is short (45 min or less)
+                    var duration = info.event.end - info.event.start;
+                    var minutes = duration / (1000 * 60);
+                    if (minutes <= 45) {
+                        $(info.el).addClass('fc-short-event');
+                    }
+                },
+                eventClick: function(info) {
+                    // Set modal content
+                    $('#eventModalLabel').text(info.event.title);
+                    $('#eventCourse').text(info.event.extendedProps.courseName || 'N/A');
+                    $('#eventStudents').text(info.event.extendedProps.students || 'No students assigned');
+                    $('#eventInstructor').text(info.event.extendedProps.instructor || 'N/A');
+                    $('#eventLocation').text(info.event.extendedProps.location || 'N/A');
+                    $('#eventDescription').text(info.event.extendedProps.description || 'No description');
+
+                    // Format times in European style (24-hour)
+                    var startTime = info.event.start ? info.event.start.toLocaleString('en-GB', {
+                        day: '2-digit', month: 'short', year: 'numeric',
+                        hour: '2-digit', minute: '2-digit', hour12: false
+                    }) : 'N/A';
+
+                    var endTime = info.event.end ? info.event.end.toLocaleString('en-GB', {
+                        day: '2-digit', month: 'short', year: 'numeric',
+                        hour: '2-digit', minute: '2-digit', hour12: false
+                    }) : 'N/A';
+
+                    $('#eventStart').text(startTime);
+                    $('#eventEnd').text(endTime);
+
+                    // Set Edit and Delete button URLs with returnUrl
+                    var scheduleId = info.event.id;
+                    var returnUrl = encodeURIComponent('/Home/Index');
+                    $('#editEventBtn').attr('href', '/Schedules/Edit/' + scheduleId + '?returnUrl=' + returnUrl);
+                    $('#deleteEventBtn').attr('href', '/Schedules/Delete/' + scheduleId + '?returnUrl=' + returnUrl);
+
+                    // Show modal
+                    $('#eventModal').modal('show');
+                },
+                slotMinTime: '08:00:00',
+                slotMaxTime: '21:00:00',
+                allDaySlot: false,
+                height: 600,
+                nowIndicator: true,
+                weekends: true,
+                locale: 'en-gb',
+                firstDay: 1,
+                buttonText: {
+                    today: 'Today',
+                    week: 'Week',
+                    day: 'Day'
+                },
+                // 24-hour time formatting for the time grid
+                slotLabelFormat: {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: false
+                },
+                eventTimeFormat: {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: false
+                }
+            });
+            calendar.render();
+        });
+
+        // Profit Trend Chart
+        document.addEventListener('DOMContentLoaded', function() {
+            fetch('/Home/GetProfitTrend')
+                .then(response => response.json())
+                .then(data => {
+                    var ctx = document.getElementById('profitTrendChart').getContext('2d');
+                    var chart = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: data.map(d => d.month),
+                            datasets: [
+                                {
+                                    label: 'Revenue',
+                                    data: data.map(d => d.revenue),
+                                    borderColor: '#36A2EB',
+                                    backgroundColor: 'rgba(54, 162, 235, 0.1)',
+                                    fill: true,
+                                    tension: 0.4
+                                },
+                                {
+                                    label: 'Expenses',
+                                    data: data.map(d => d.expenses),
+                                    borderColor: '#FFCE56',
+                                    backgroundColor: 'rgba(255, 206, 86, 0.1)',
+                                    fill: true,
+                                    tension: 0.4
+                                },
+                                {
+                                    label: 'Profit',
+                                    data: data.map(d => d.profit),
+                                    borderColor: '#4BC0C0',
+                                    backgroundColor: 'rgba(75, 192, 192, 0.1)',
+                                    fill: true,
+                                    tension: 0.4,
+                                    borderWidth: 3
+                                }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: true,
+                            plugins: {
+                                tooltip: {
+                                    callbacks: {
+                                        label: function(context) {
+                                            var label = context.dataset.label || '';
+                                            var value = context.parsed.y;
+                                            return `${label}: ${value.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}`;
+                                        }
+                                    }
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    ticks: {
+                                        callback: function(value) {
+                                            return value.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                });
+        });
+    </script>
+
+    <!-- Event Details Modal with Edit and Delete buttons -->
+    <div class="modal fade" id="eventModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="eventModalLabel">Event Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Course:</dt>
+                        <dd class="col-sm-8" id="eventCourse"></dd>
+
+                        <dt class="col-sm-4">Students:</dt>
+                        <dd class="col-sm-8" id="eventStudents"></dd>
+
+                        <dt class="col-sm-4">Instructor:</dt>
+                        <dd class="col-sm-8" id="eventInstructor"></dd>
+
+                        <dt class="col-sm-4">Location:</dt>
+                        <dd class="col-sm-8" id="eventLocation"></dd>
+
+                        <dt class="col-sm-4">Start Time:</dt>
+                        <dd class="col-sm-8" id="eventStart"></dd>
+
+                        <dt class="col-sm-4">End Time:</dt>
+                        <dd class="col-sm-8" id="eventEnd"></dd>
+
+                        <dt class="col-sm-4">Description:</dt>
+                        <dd class="col-sm-8" id="eventDescription"></dd>
+                    </dl>
+                </div>
+                <div class="modal-footer">
+                    <a id="editEventBtn" href="#" class="btn btn-warning">
+                        <i class="fas fa-edit"></i> Edit
+                    </a>
+                    <a id="deleteEventBtn" href="#" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> Delete
+                    </a>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times"></i> Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}

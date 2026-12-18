@@ -1,0 +1,105 @@
+@model doremiredoWebApp.Models.Schedule
+
+@{
+    ViewData["Title"] = "Details";
+}
+
+<h1>Schedule Details</h1>
+
+<div>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">
+            Course
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Course.CourseName)
+        </dd>
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.Title)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Title)
+        </dd>
+
+        <dt class="col-sm-3">
+            Students
+        </dt>
+        <dd class="col-sm-9">
+            @if (Model.ScheduleStudents != null && Model.ScheduleStudents.Any())
+            {
+                <ul>
+                    @foreach (var ss in Model.ScheduleStudents)
+                    {
+                        <li>@ss.Student?.FullName</li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <span class="text-muted">No students assigned</span>
+            }
+        </dd>
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.StartTime)
+        </dt>
+        <dd class="col-sm-9">
+            @Model.StartTime.ToString("dd MMM yyyy HH:mm")
+        </dd>
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.EndTime)
+        </dt>
+        <dd class="col-sm-9">
+            @Model.EndTime.ToString("dd MMM yyyy HH:mm")
+            @{
+                var duration = Model.EndTime - Model.StartTime;
+                if (duration.TotalHours > 0)
+                {
+                    <span class="text-muted"> (Duration: @duration.TotalHours.ToString("0.0") hours)</span>
+                }
+            }
+        </dd>
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.Location)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Location)
+        </dd>
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.Description)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Description)
+        </dd>
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.Instructor)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Instructor)
+        </dd>
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.IsRecurring)
+        </dt>
+        <dd class="col-sm-9">
+            @if (Model.IsRecurring)
+            {
+                <span class="badge bg-info">Yes - @Model.RecurrencePattern</span>
+            }
+            else
+            {
+                <span class="badge bg-secondary">No</span>
+            }
+        </dd>
+    </dl>
+</div>
+<div>
+    <a asp-action="Edit" asp-route-id="@Model?.ScheduleId" class="btn btn-warning">Edit</a>
+    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+</div>

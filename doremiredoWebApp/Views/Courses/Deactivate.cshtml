@@ -1,0 +1,59 @@
+﻿@model doremiredoWebApp.Models.Course
+
+@{
+    ViewData["Title"] = "Deactivate Course";
+}
+
+<h1>Deactivate Course</h1>
+
+<div class="alert alert-warning">
+    <h4><i class="fas fa-exclamation-triangle"></i> Are you sure you want to deactivate this course?</h4>
+    <p>Deactivating will hide this course from active lists but keep all historical data (enrollments, payments, schedules).</p>
+</div>
+
+<div>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">Course Name</dt>
+        <dd class="col-sm-9">@Model.CourseName</dd>
+
+        <dt class="col-sm-3">Description</dt>
+        <dd class="col-sm-9">@Model.Description</dd>
+
+        <dt class="col-sm-3">Frequency</dt>
+        <dd class="col-sm-9">@Model.Frequency</dd>
+
+        <dt class="col-sm-3">Price</dt>
+        <dd class="col-sm-9">@Model.Price.ToString("C")</dd>
+
+        <dt class="col-sm-3">Active Enrollments</dt>
+        <dd class="col-sm-9">
+            @if (Model.Enrollments != null && Model.Enrollments.Any(e => e.IsActive))
+            {
+                <span class="text-success">@Model.Enrollments.Count(e => e.IsActive) active students</span>
+            }
+            else
+            {
+                <span class="text-muted">No active enrollments</span>
+            }
+        </dd>
+
+        <dt class="col-sm-3">Current Status</dt>
+        <dd class="col-sm-9">
+            <span class="badge bg-success">Active</span>
+        </dd>
+    </dl>
+</div>
+
+<form asp-action="Deactivate" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="CourseId" />
+    <div class="mt-3">
+        <button type="submit" class="btn btn-danger">
+            <i class="fas fa-ban"></i> Confirm Deactivate
+        </button>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Cancel
+        </a>
+    </div>
+</form>

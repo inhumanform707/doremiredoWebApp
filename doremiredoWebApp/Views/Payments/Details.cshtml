@@ -1,0 +1,103 @@
+@using doremiredoWebApp.Enums
+@model doremiredoWebApp.Models.Payment
+
+@{
+    ViewData["Title"] = "Details";
+}
+
+<h1>Payment Details</h1>
+
+<div>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">
+            Student
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Student.FullName)
+        </dd>
+
+        <dt class="col-sm-3">
+            Course
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Course.CourseName)
+        </dd>
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.Amount)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Amount)
+        </dd>
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.PaymentDate)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.PaymentDate)
+        </dd>
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.NextDueDate)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.NextDueDate)
+            @if (Model.IsOverdue)
+            {
+                <span class="badge bg-danger ms-2">OVERDUE!</span>
+            }
+            else if (Model.IsDueSoon)
+            {
+                <span class="badge bg-warning ms-2">Due Soon!</span>
+            }
+        </dd>
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.PaymentMethod)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.PaymentMethod)
+        </dd>
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.Status)
+        </dt>
+        <dd class="col-sm-9">
+            @if (Model.Status == PaymentStatus.Paid)
+            {
+                <span class="badge bg-success">Paid</span>
+            }
+            else if (Model.Status == PaymentStatus.Pending)
+            {
+                <span class="badge bg-warning">Pending</span>
+            }
+            else if (Model.Status == PaymentStatus.Overdue)
+            {
+                <span class="badge bg-danger">Overdue</span>
+            }
+            else
+            {
+                <span class="badge bg-info">Partial</span>
+            }
+        </dd>
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.TransactionId)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.TransactionId)
+        </dd>
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.Notes)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Notes)
+        </dd>
+    </dl>
+</div>
+<div>
+    <a asp-action="Edit" asp-route-id="@Model?.PaymentId" class="btn btn-warning">Edit</a>
+    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+</div>

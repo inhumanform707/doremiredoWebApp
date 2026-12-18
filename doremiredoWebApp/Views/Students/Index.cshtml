@@ -1,0 +1,449 @@
+@using doremiredoWebApp.Enums
+@model doremiredoWebApp.Models.ViewModels.StudentsFilterViewModel
+
+@{
+    ViewData["Title"] = "Students";
+}
+
+<div class="container">
+    <h1>Students Management</h1>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Total Students</h6>
+                            <h2 class="mb-0">@Model.TotalStudents</h2>
+                        </div>
+                        <i class="fas fa-users fa-3x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Active Students</h6>
+                            <h2 class="mb-0">@Model.TotalActive</h2>
+                        </div>
+                        <i class="fas fa-user-check fa-3x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-secondary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Inactive Students</h6>
+                            <h2 class="mb-0">@Model.TotalInactive</h2>
+                        </div>
+                        <i class="fas fa-user-slash fa-3x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5><i class="fas fa-filter"></i> Filter Students</h5>
+        </div>
+        <div class="card-body">
+            <form method="get" asp-action="Index" id="filterForm">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="searchTerm" class="control-label">Search</label>
+                            <div class="input-group">
+                                <input type="text" name="searchTerm" id="searchTerm"
+                                       class="form-control"
+                                       placeholder="Search by name, email, phone, address..."
+                                       value="@Model.SearchTerm" />
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-search"></i> Search
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label class="control-label">Student Status</label>
+                            <div class="btn-group w-100" role="group">
+                                <a asp-action="Index" asp-route-showActive="true" asp-route-searchTerm="@Model.SearchTerm"
+                                   class="btn @(Model.ShowActiveOnly ? "btn-primary active" : "btn-outline-primary")">
+                                    <i class="fas fa-user-check"></i> Active
+                                    <span class="badge bg-light text-dark ms-2">@Model.TotalActive</span>
+                                </a>
+                                <a asp-action="Index" asp-route-showActive="false" asp-route-searchTerm="@Model.SearchTerm"
+                                   class="btn @(!Model.ShowActiveOnly ? "btn-secondary active" : "btn-outline-secondary")">
+                                    <i class="fas fa-user-slash"></i> Inactive
+                                    <span class="badge bg-light text-dark ms-2">@Model.TotalInactive</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>&nbsp;</label>
+                            <div>
+                                <button type="button" onclick="clearFilters()" class="btn btn-secondary">
+                                    <i class="fas fa-undo"></i> Clear Filters
+                                </button>
+                                <a asp-action="Create" class="btn btn-success">
+                                    <i class="fas fa-plus"></i> Create New
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bulk Actions -->
+    <div class="row mb-3" id="bulkActions" style="display:none;">
+        <div class="col-12">
+            <div class="alert alert-info d-flex justify-content-between align-items-center">
+                <div>
+                    <i class="fas fa-check-circle"></i>
+                    <span id="selectedCount">0</span> students selected
+                </div>
+                <div>
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-warning dropdown-toggle" data-bs-toggle="dropdown">
+                            <i class="fas fa-edit"></i> Bulk Actions
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <button type="button" class="dropdown-item" onclick="bulkAction('activate')">
+                                    <i class="fas fa-check-circle text-success"></i> Activate Selected
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" class="dropdown-item" onclick="bulkAction('deactivate')">
+                                    <i class="fas fa-ban text-danger"></i> Deactivate Selected
+                                </button>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <button type="button" class="dropdown-item text-danger" onclick="bulkAction('delete')">
+                                    <i class="fas fa-trash text-danger"></i> Delete Selected
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                    <button type="button" class="btn btn-secondary" onclick="clearSelection()">
+                        <i class="fas fa-times"></i> Clear Selection
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Students Table -->
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th style="width: 40px;">
+                        <input type="checkbox" id="selectAll" onchange="toggleAll()" />
+                    </th>
+                    <th>Student Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Date of Birth</th>
+                    <th>Enrolled Courses</th>
+                    <th>Payments</th>
+                    <th>Age</th>
+                    <th>Status</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Students.Any())
+                {
+                    <tr>
+                        <td colspan="10" class="text-center text-muted">
+                            @if (!string.IsNullOrEmpty(Model.SearchTerm))
+                            {
+                                <span>No students found matching <strong>"@Model.SearchTerm"</strong></span>
+                            }
+                            else if (Model.ShowActiveOnly)
+                            {
+                                <span>No active students found.</span>
+                            }
+                            else
+                            {
+                                <span>No inactive students found.</span>
+                            }
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model.Students)
+                    {
+                        var isInactive = item.Status != StudentStatus.Active;
+
+                        <tr class="@(isInactive ? "table-secondary opacity-50" : "")" style="height: 60px;">
+                            <td>
+                                <input type="checkbox" class="student-checkbox" data-id="@item.StudentId" onchange="updateBulkActions()" />
+                            </td>
+                            <!-- Clickable Full Name -->
+                            <td>
+                                <a asp-action="Details" asp-route-id="@item.StudentId"
+                                   class="text-decoration-none fw-bold @(isInactive ? "text-secondary" : "text-dark")">
+                                    @Html.DisplayFor(modelItem => item.FullName)
+                                </a>
+                            </td>
+                            <td>@Html.DisplayFor(modelItem => item.Email)</td>
+                            <td>@Html.DisplayFor(modelItem => item.Phone)</td>
+                            <td>@(item.DateOfBirth?.ToString("MMM dd, yyyy") ?? "Not specified")</td>
+                            <td>
+                                @if (item.Enrollments != null && item.Enrollments.Any())
+                                {
+                                    var activeEnrollments = item.Enrollments.Where(e => e.IsActive);
+                                    if (activeEnrollments.Any())
+                                    {
+                                        var courseNames = activeEnrollments
+                                            .Select(e => e.Course?.CourseName)
+                                            .Where(c => c != null);
+
+                                        if (courseNames.Any())
+                                        {
+                                            @string.Join(", ", courseNames)
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">No active courses</span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Inactive enrollments</span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Not enrolled</span>
+                                }
+                            </td>
+                            <td>
+                                @if (item.Payments != null && item.Payments.Any())
+                                {
+                                    var paidCount = item.Payments.Count(p => p.Status == PaymentStatus.Paid);
+                                    var pendingCount = item.Payments.Count(p => p.Status == PaymentStatus.Pending);
+                                    var overdueCount = item.Payments.Count(p => p.Status == PaymentStatus.Overdue);
+
+                                    <a asp-controller="Payments" asp-action="Index"
+                                       asp-route-studentId="@item.StudentId"
+                                       class="text-decoration-none">
+                                        @if (overdueCount > 0)
+                                        {
+                                            <span class="text-danger">⚠️ @overdueCount overdue</span>
+                                            <br />
+                                            <small class="text-muted">@pendingCount pending, @paidCount paid</small>
+                                        }
+                                        else if (pendingCount > 0)
+                                        {
+                                            <span class="text-warning">⏰ @pendingCount pending</span>
+                                            <br />
+                                            <small class="text-muted">@paidCount paid</small>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-success">✅ @paidCount paid</span>
+                                        }
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">No payments</span>
+                                }
+                            </td>
+                            <td>@(item.Age?.ToString() ?? "N/A")</td>
+                            <td>
+                                @if (item.Status == StudentStatus.Active)
+                                {
+                                    <span class="badge bg-success">Active</span>
+                                }
+                                else if (item.Status == StudentStatus.Inactive)
+                                {
+                                    <span class="badge bg-secondary">Inactive</span>
+                                }
+                                else if (item.Status == StudentStatus.Suspended)
+                                {
+                                    <span class="badge bg-warning">Suspended</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-info">Graduated</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                <!-- Clean three dots dropdown menu -->
+                                <div class="dropdown">
+                                    <a href="#" class="text-secondary" data-bs-toggle="dropdown" aria-expanded="false"
+                                       style="text-decoration: none; font-size: 1.2rem;" id="dropdownMenuLink_@item.StudentId">
+                                        <i class="fas fa-ellipsis-v"></i>
+                                    </a>
+                                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuLink_@item.StudentId">
+                                        <li>
+                                            <a asp-action="Edit" asp-route-id="@item.StudentId"
+                                               class="dropdown-item @(isInactive ? "opacity-50" : "")">
+                                                <i class="fas fa-edit text-secondary"></i> Edit
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-action="Details" asp-route-id="@item.StudentId"
+                                               class="dropdown-item @(isInactive ? "opacity-50" : "")">
+                                                <i class="fas fa-info-circle text-secondary"></i> Details
+                                            </a>
+                                        </li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li>
+                                            <a asp-action="AttendanceReport" asp-route-id="@item.StudentId" class="dropdown-item">
+                                                <i class="fas fa-clipboard-check text-secondary"></i> Attendance Report
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <form asp-action="Delete" asp-route-id="@item.StudentId" method="post" style="display:inline;">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="dropdown-item text-danger"
+                                                        onclick="return confirm('Are you sure you want to delete this student? This action cannot be undone.');">
+                                                    <i class="fas fa-trash text-danger"></i> Delete
+                                                </button>
+                                            </form>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Export Options -->
+    <div class="mt-3">
+        <button onclick="window.print()" class="btn btn-secondary">
+            <i class="fas fa-print"></i> Print
+        </button>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Clear filters and reset to default view
+        function clearFilters() {
+            document.getElementById('searchTerm').value = '';
+            document.getElementById('filterForm').submit();
+        }
+
+        // Auto-submit on Enter key in search box
+        document.addEventListener('DOMContentLoaded', function() {
+            var searchInput = document.getElementById('searchTerm');
+            if (searchInput) {
+                searchInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        document.getElementById('filterForm').submit();
+                    }
+                });
+            }
+        });
+
+        // Bulk selection functions
+        function toggleAll() {
+            var selectAll = document.getElementById('selectAll');
+            var checkboxes = document.querySelectorAll('.student-checkbox');
+            checkboxes.forEach(function(cb) {
+                cb.checked = selectAll.checked;
+            });
+            updateBulkActions();
+        }
+
+        function updateBulkActions() {
+            var checkboxes = document.querySelectorAll('.student-checkbox:checked');
+            var count = checkboxes.length;
+            var bulkActions = document.getElementById('bulkActions');
+            var selectedCount = document.getElementById('selectedCount');
+
+            if (count > 0) {
+                bulkActions.style.display = 'block';
+                selectedCount.textContent = count;
+            } else {
+                bulkActions.style.display = 'none';
+            }
+        }
+
+        function clearSelection() {
+            document.querySelectorAll('.student-checkbox').forEach(function(cb) {
+                cb.checked = false;
+            });
+            document.getElementById('selectAll').checked = false;
+            updateBulkActions();
+        }
+
+        function bulkAction(action) {
+            var checkboxes = document.querySelectorAll('.student-checkbox:checked');
+            var ids = [];
+            checkboxes.forEach(function(cb) {
+                ids.push(cb.getAttribute('data-id'));
+            });
+
+            if (ids.length === 0) {
+                alert('Please select at least one student.');
+                return;
+            }
+
+            var actionNames = {
+                'activate': 'activate',
+                'deactivate': 'deactivate',
+                'delete': 'delete'
+            };
+
+            var confirmMessages = {
+                'activate': 'Are you sure you want to activate the selected students?',
+                'deactivate': 'Are you sure you want to deactivate the selected students?',
+                'delete': 'Are you sure you want to delete the selected students? This action cannot be undone.'
+            };
+
+            if (confirm(confirmMessages[action])) {
+                var form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '@Url.Action("BulkAction")';
+
+                var input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'action';
+                input.value = action;
+
+                var idsInput = document.createElement('input');
+                idsInput.type = 'hidden';
+                idsInput.name = 'ids';
+                idsInput.value = ids.join(',');
+
+                var token = document.createElement('input');
+                token.type = 'hidden';
+                token.name = '__RequestVerificationToken';
+                token.value = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+
+                form.appendChild(input);
+                form.appendChild(idsInput);
+                form.appendChild(token);
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+    </script>
+}

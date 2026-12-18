@@ -1,0 +1,189 @@
+@model doremiredoWebApp.Models.Schedule
+
+@{
+    ViewData["Title"] = "Edit";
+    var returnUrl = ViewBag.ReturnUrl as string;
+}
+
+<h1>Edit Schedule</h1>
+
+<hr />
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="ScheduleId" />
+            <input type="hidden" name="returnUrl" value="@returnUrl" />
+
+            <div class="form-group">
+                <label asp-for="CourseId" class="control-label"></label>
+                <select asp-for="CourseId" class="form-control" asp-items="ViewBag.CourseId">
+                    <option value="">-- Select Course --</option>
+                </select>
+                <span asp-validation-for="CourseId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Title" class="control-label"></label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="StartTime" class="control-label"></label>
+                <input asp-for="StartTime" class="form-control" type="datetime-local" step="900" />
+                <span asp-validation-for="StartTime" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="EndTime" class="control-label"></label>
+                <input asp-for="EndTime" class="form-control" type="datetime-local" step="900" />
+                <span asp-validation-for="EndTime" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Location" class="control-label"></label>
+                <input asp-for="Location" class="form-control" />
+                <span asp-validation-for="Location" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Description" class="control-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Instructor" class="control-label"></label>
+                <input asp-for="Instructor" class="form-control" />
+                <span asp-validation-for="Instructor" class="text-danger"></span>
+            </div>
+
+            <!-- Is Recurring Checkbox -->
+            <div class="form-group form-check">
+                <input asp-for="IsRecurring" class="form-check-input" />
+                <label asp-for="IsRecurring" class="form-check-label"></label>
+                <span asp-validation-for="IsRecurring" class="text-danger"></span>
+            </div>
+
+            <!-- Recurring Options -->
+            <div class="form-group" id="recurringOptions" style="display: none;">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h6 class="mb-0"><i class="fas fa-sync"></i> Recurring Options</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label asp-for="RecurrencePattern" class="control-label"></label>
+                            <select asp-for="RecurrencePattern" class="form-control">
+                                <option value="">-- Select Pattern --</option>
+                                <option value="Weekly">Weekly</option>
+                                <option value="Bi-weekly">Bi-weekly</option>
+                                <option value="Monthly">Monthly</option>
+                            </select>
+                            <span asp-validation-for="RecurrencePattern" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="MaxOccurrences" class="control-label"></label>
+                            <input asp-for="MaxOccurrences" class="form-control" type="number" min="0" />
+                            <small class="text-muted">Leave 0 for unlimited occurrences</small>
+                            <span asp-validation-for="MaxOccurrences" class="text-danger"></span>
+                        </div>
+
+                        @if (Model.IsRecurring && Model.OccurrencesGenerated > 0)
+                        {
+                            <div class="alert alert-info">
+                                <small>
+                                    <strong>Occurrences Generated:</strong> @Model.OccurrencesGenerated
+                                    @if (Model.MaxOccurrences > 0)
+                                    {
+                                        <text> / @Model.MaxOccurrences</text>
+                                    }
+                                    <br />
+                                    <strong>Last Generated:</strong> @(Model.LastGeneratedDate?.ToString("MMM dd, yyyy hh:mm tt") ?? "N/A")
+                                </small>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Students Selection - Checkbox List -->
+            <div class="form-group">
+                <label class="control-label">Select Students</label>
+                <div class="card">
+                    <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                        @if (ViewBag.StudentIds != null)
+                        {
+                            var students = ViewBag.StudentIds as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>;
+                            var selectedStudentIds = ViewBag.SelectedStudentIds as int[] ?? Array.Empty<int>();
+                            if (students != null && students.Any())
+                            {
+                                foreach (var student in students)
+                                {
+                                    var isChecked = selectedStudentIds.Contains(int.Parse(student.Value));
+                                    <div class="form-check">
+                                        <input type="checkbox" name="selectedStudents" value="@student.Value" class="form-check-input" id="student_@student.Value" @(isChecked ? "checked" : "") />
+                                        <label class="form-check-label" for="student_@student.Value">
+                                            @student.Text
+                                        </label>
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <div class="text-muted text-center">No students available</div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="text-muted text-center">No students available</div>
+                        }
+                    </div>
+                </div>
+                <span class="text-muted small">Check all students who will attend this lecture</span>
+            </div>
+
+            <div class="form-group mt-3">
+                <input type="submit" value="Save" class="btn btn-primary" />
+                @if (!string.IsNullOrEmpty(returnUrl))
+                {
+                    <a href="@returnUrl" class="btn btn-secondary">Back to Dashboard</a>
+                }
+                else
+                {
+                    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+                }
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        $(document).ready(function() {
+            // Show/hide recurrence options based on IsRecurring checkbox
+            $('#IsRecurring').change(function() {
+                if ($(this).is(':checked')) {
+                    $('#recurringOptions').show();
+                } else {
+                    $('#recurringOptions').hide();
+                    $('#RecurrencePattern').val('');
+                    $('#MaxOccurrences').val(0);
+                }
+            });
+
+            // Trigger on page load
+            if ($('#IsRecurring').is(':checked')) {
+                $('#recurringOptions').show();
+            } else {
+                $('#recurringOptions').hide();
+            }
+        });
+    </script>
+}

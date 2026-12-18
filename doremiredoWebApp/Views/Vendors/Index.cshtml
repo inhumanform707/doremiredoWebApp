@@ -1,0 +1,269 @@
+@model doremiredoWebApp.Models.ViewModels.VendorsFilterViewModel
+
+@{
+    ViewData["Title"] = "Vendors";
+}
+
+<div class="container">
+    <h1>Vendors Management</h1>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Total Vendors</h6>
+                            <h2 class="mb-0">@Model.TotalVendors</h2>
+                        </div>
+                        <i class="fas fa-building fa-3x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Active Vendors</h6>
+                            <h2 class="mb-0">@Model.TotalActive</h2>
+                        </div>
+                        <i class="fas fa-check-circle fa-3x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-secondary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Inactive Vendors</h6>
+                            <h2 class="mb-0">@Model.TotalInactive</h2>
+                        </div>
+                        <i class="fas fa-ban fa-3x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5><i class="fas fa-filter"></i> Filter Vendors</h5>
+        </div>
+        <div class="card-body">
+            <form method="get" asp-action="Index" id="filterForm">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="searchTerm" class="control-label">Search</label>
+                            <div class="input-group">
+                                <input type="text" name="searchTerm" id="searchTerm"
+                                       class="form-control"
+                                       placeholder="Search by name, email, phone, address..."
+                                       value="@Model.SearchTerm" />
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label class="control-label">Vendor Status</label>
+                            <div class="btn-group w-100" role="group">
+                                <a asp-action="Index" asp-route-showActive="true" asp-route-searchTerm="@Model.SearchTerm"
+                                   class="btn @(Model.ShowActiveOnly ? "btn-success active" : "btn-outline-success")">
+                                    <i class="fas fa-check-circle"></i> Active
+                                    <span class="badge bg-light text-dark ms-2">@Model.TotalActive</span>
+                                </a>
+                                <a asp-action="Index" asp-route-showActive="false" asp-route-searchTerm="@Model.SearchTerm"
+                                   class="btn @(!Model.ShowActiveOnly ? "btn-secondary active" : "btn-outline-secondary")">
+                                    <i class="fas fa-ban"></i> Inactive
+                                    <span class="badge bg-light text-dark ms-2">@Model.TotalInactive</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>&nbsp;</label>
+                            <div class="d-flex gap-1">
+                                <button type="button" onclick="clearFilters()" class="btn btn-secondary w-100">
+                                    <i class="fas fa-undo"></i> Clear
+                                </button>
+                                <a asp-action="Create" class="btn btn-success w-100">
+                                    <i class="fas fa-plus"></i> New
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Vendors Table -->
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Vendor Name</th>
+                    <th>Description</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Contact Person</th>
+                    <th>Status</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Vendors.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted">
+                            @if (!string.IsNullOrEmpty(Model.SearchTerm))
+                            {
+                                <span>No vendors found matching <strong>"@Model.SearchTerm"</strong></span>
+                            }
+                            else if (Model.ShowActiveOnly)
+                            {
+                                <span>No active vendors found.</span>
+                            }
+                            else
+                            {
+                                <span>No inactive vendors found.</span>
+                            }
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model.Vendors)
+                    {
+                        var isInactive = !item.IsActive;
+
+                        <tr class="@(isInactive ? "table-secondary opacity-50" : "")" style="height: 60px;">
+                            <td>@Html.DisplayFor(modelItem => item.Name)</td>
+                            <td>
+                                @if (item.Description != null && item.Description.Length > 50)
+                                {
+                                    @item.Description.Substring(0, 50)
+                                    <text>...</text>
+                                }
+                                else
+                                {
+                                    @Html.DisplayFor(modelItem => item.Description)
+                                }
+                            </td>
+                            <td>@Html.DisplayFor(modelItem => item.Email)</td>
+                            <td>@Html.DisplayFor(modelItem => item.Phone)</td>
+                            <td>@Html.DisplayFor(modelItem => item.ContactPerson)</td>
+                            <td>
+                                @if (item.IsActive)
+                                {
+                                    <span class="badge bg-success">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Inactive</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                <!-- Clean three dots dropdown menu -->
+                                <div class="dropdown">
+                                    <a href="#" class="text-secondary" data-bs-toggle="dropdown" aria-expanded="false"
+                                       style="text-decoration: none; font-size: 1.2rem;" id="dropdownMenuLink_@item.VendorId">
+                                        <i class="fas fa-ellipsis-v"></i>
+                                    </a>
+                                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuLink_@item.VendorId">
+                                        <li>
+                                            <a asp-action="Edit" asp-route-id="@item.VendorId"
+                                               class="dropdown-item @(isInactive ? "opacity-50" : "")">
+                                                <i class="fas fa-edit text-secondary"></i> Edit
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a asp-action="Details" asp-route-id="@item.VendorId"
+                                               class="dropdown-item @(isInactive ? "opacity-50" : "")">
+                                                <i class="fas fa-info-circle text-secondary"></i> Details
+                                            </a>
+                                        </li>
+                                        @if (item.IsActive)
+                                        {
+                                            <li>
+                                                <form asp-action="Deactivate" asp-route-id="@item.VendorId" method="post" style="display:inline;">
+                                                    @Html.AntiForgeryToken()
+                                                    <button type="submit" class="dropdown-item" style="border:none; background:none; width:100%; text-align:left;"
+                                                            onclick="return confirm('Are you sure you want to deactivate this vendor?');">
+                                                        <i class="fas fa-ban text-secondary"></i> Deactivate
+                                                    </button>
+                                                </form>
+                                            </li>
+                                        }
+                                        else
+                                        {
+                                            <li>
+                                                <form asp-action="Activate" asp-route-id="@item.VendorId" method="post" style="display:inline;">
+                                                    @Html.AntiForgeryToken()
+                                                    <button type="submit" class="dropdown-item" style="border:none; background:none; width:100%; text-align:left;"
+                                                            onclick="return confirm('Are you sure you want to activate this vendor?');">
+                                                        <i class="fas fa-check-circle text-secondary"></i> Activate
+                                                    </button>
+                                                </form>
+                                            </li>
+                                        }
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li>
+                                            <form asp-action="Delete" asp-route-id="@item.VendorId" method="post" style="display:inline;">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="dropdown-item text-danger"
+                                                        onclick="return confirm('Are you sure you want to delete this vendor? This action cannot be undone.');">
+                                                    <i class="fas fa-trash text-danger"></i> Delete
+                                                </button>
+                                            </form>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Export Options -->
+    <div class="mt-3">
+        <button onclick="window.print()" class="btn btn-secondary">
+            <i class="fas fa-print"></i> Print
+        </button>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Clear filters and reset to default view
+        function clearFilters() {
+            document.getElementById('searchTerm').value = '';
+            document.getElementById('filterForm').submit();
+        }
+
+        // Auto-submit on Enter key in search box
+        document.addEventListener('DOMContentLoaded', function() {
+            var searchInput = document.getElementById('searchTerm');
+            if (searchInput) {
+                searchInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        document.getElementById('filterForm').submit();
+                    }
+                });
+            }
+        });
+    </script>
+}

@@ -1,0 +1,240 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+  color: var(--bs-secondary-color);
+  text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+  text-align: start;
+}
+
+/* Clean event cards - just time and student name */
+.fc-event {
+    font-size: 0.7rem;
+    padding: 1px 3px;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all 0.2s ease;
+}
+
+    .fc-event:hover {
+        transform: scale(1.03);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        z-index: 1000;
+    }
+
+    .fc-event .fc-event-main {
+        padding: 1px 3px !important;
+    }
+
+    .fc-event .fc-event-time {
+        font-size: 0.6rem;
+        font-weight: 500;
+        display: block;
+        opacity: 0.9;
+        line-height: 1.2;
+    }
+
+    .fc-event .fc-event-title {
+        font-size: 0.65rem;
+        font-weight: 600;
+        display: block;
+        line-height: 1.2;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* Short events (45 min or less) - even smaller */
+    .fc-event.fc-short-event .fc-event-time {
+        font-size: 0.5rem;
+    }
+
+    .fc-event.fc-short-event .fc-event-title {
+        font-size: 0.55rem;
+    }
+
+/* Make timegrid events use all available space */
+.fc-timegrid-event .fc-event-main {
+    padding: 1px 3px !important;
+}
+
+/* Ensure text doesn't get cut off */
+.fc-timegrid-event .fc-event-time {
+    overflow: visible !important;
+    text-overflow: clip !important;
+    white-space: normal !important;
+}
+
+.fc-timegrid-event .fc-event-title {
+    overflow: visible !important;
+    text-overflow: clip !important;
+    white-space: normal !important;
+}
+
+/* Dashboard card animations */
+.card {
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+/* Alert animations */
+.alert {
+    animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(-100%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* Statistics card text */
+.card-title {
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .fc-header-toolbar {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .fc-toolbar-chunk {
+        text-align: center;
+    }
+}
+
+/* Profit card gradients */
+.bg-gradient-success {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+}
+
+.bg-gradient-danger {
+    background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);
+}
+
+/* Profit card animations */
+.card.bg-gradient-success, .card.bg-gradient-danger {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+    .card.bg-gradient-success:hover, .card.bg-gradient-danger:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    }
+
+/* Fix for dropdown menu being cut off */
+.table-responsive {
+    overflow: visible !important;
+}
+
+.table {
+    overflow: visible !important;
+}
+
+    .table tbody tr {
+        height: 60px;
+    }
+
+.dropdown-menu {
+    position: absolute !important;
+    z-index: 1050 !important;
+}
+
+/* ============================================
+   MOBILE NAVBAR FIX
+   ============================================ */
+
+/* Ensure burger button is always visible and clickable on mobile */
+@media (max-width: 575.98px) {
+    .navbar-toggler {
+        display: block !important;
+        z-index: 1060 !important;
+        position: relative;
+        border: 1px solid #dee2e6;
+        padding: 0.25rem 0.5rem;
+    }
+
+        .navbar-toggler:focus {
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+            outline: none;
+        }
+
+    .navbar-collapse {
+        position: relative;
+        z-index: 1050;
+    }
+
+        .navbar-collapse.show {
+            display: block !important;
+        }
+
+    /* Make sure the collapsed menu appears properly */
+    .navbar-nav {
+        padding-top: 10px;
+    }
+
+        .navbar-nav .nav-item {
+            text-align: center;
+            padding: 5px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+            .navbar-nav .nav-item:last-child {
+                border-bottom: none;
+            }
+}
+
+/* Fix for overlapping z-index issues */
+.navbar {
+    z-index: 1030;
+}
+
+.navbar-collapse {
+    z-index: 1040;
+}
+
+.dropdown-menu {
+    position: absolute !important;
+    z-index: 1055 !important;
+}
+
+.modal {
+    z-index: 1060;
+}

@@ -1,0 +1,247 @@
+﻿@using doremiredoWebApp.Enums
+@model doremiredoWebApp.Models.ViewModels.AttendanceFilterViewModel
+
+@{
+    ViewData["Title"] = $"Attendance Report - {Model.StudentName}";
+}
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Attendance Report</h1>
+        <div>
+            <a asp-action="ExportAttendanceReport" asp-route-id="@Model.StudentId"
+               asp-route-year="@Model.SelectedYear" asp-route-month="@Model.SelectedMonth"
+               class="btn btn-success">
+                <i class="fas fa-file-excel"></i> Export to Excel
+            </a>
+            <a asp-action="Details" asp-route-id="@Model.StudentId" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Student
+            </a>
+        </div>
+    </div>
+
+    <h4>@Model.StudentName</h4>
+    <p class="text-muted">@Model.Email | @Model.Phone</p>
+
+    <!-- Filter Section -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="fas fa-filter"></i> Filter Attendance</h5>
+        </div>
+        <div class="card-body">
+            <form method="get" asp-action="AttendanceReport" id="filterForm">
+                <input type="hidden" name="id" value="@Model.StudentId" />
+                <div class="row">
+                    <div class="col-md-3">
+                        <label>Year</label>
+                        <select name="year" id="year" class="form-control">
+                            <option value="">All Years</option>
+                            @foreach (var y in Model.AvailableYears)
+                            {
+                                <option value="@y" selected="@(Model.SelectedYear == y)">@y</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label>Month</label>
+                        <select name="month" id="month" class="form-control">
+                            <option value="">All Months</option>
+                            @foreach (var m in Model.AvailableMonths)
+                            {
+                                <option value="@m" selected="@(Model.SelectedMonth == m)">
+                                    @System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(m)
+                                </option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label>Status</label>
+                        <select name="status" id="status" class="form-control">
+                            <option value="">All Statuses</option>
+                            <option value="Present" selected="@(Model.SelectedStatus == "Present")">Present</option>
+                            <option value="Absent" selected="@(Model.SelectedStatus == "Absent")">Absent</option>
+                            <option value="Late" selected="@(Model.SelectedStatus == "Late")">Late</option>
+                            <option value="Excused" selected="@(Model.SelectedStatus == "Excused")">Excused</option>
+                            <option value="Pending" selected="@(Model.SelectedStatus == "Pending")">Pending</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label>&nbsp;</label>
+                        <div class="d-flex gap-1">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-search"></i> Apply
+                            </button>
+                            <a asp-action="AttendanceReport" asp-route-id="@Model.StudentId"
+                               class="btn btn-secondary w-100">
+                                <i class="fas fa-undo"></i> Clear
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Statistics Cards (Filtered) -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Total Classes</h6>
+                            <h2 class="mb-0">@Model.TotalClasses</h2>
+                            @if (Model.SelectedYear.HasValue || Model.SelectedMonth.HasValue)
+                            {
+                                <small class="text-white-50">All time: @Model.AllTimeTotalClasses</small>
+                            }
+                        </div>
+                        <i class="fas fa-calendar-alt fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Present</h6>
+                            <h2 class="mb-0">@Model.PresentCount</h2>
+                            <small class="text-white-50">@(Model.TotalClasses > 0 ? ((Model.PresentCount / (double)Model.TotalClasses) * 100).ToString("F0") : "0")%</small>
+                        </div>
+                        <i class="fas fa-check-circle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-danger">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Absent</h6>
+                            <h2 class="mb-0">@Model.AbsentCount</h2>
+                            <small class="text-white-50">@(Model.TotalClasses > 0 ? ((Model.AbsentCount / (double)Model.TotalClasses) * 100).ToString("F0") : "0")%</small>
+                        </div>
+                        <i class="fas fa-times-circle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Attendance Rate</h6>
+                            <h2 class="mb-0">@Model.AttendancePercentage%</h2>
+                            @if (Model.SelectedYear.HasValue || Model.SelectedMonth.HasValue)
+                            {
+                                <small class="text-white-50">All time: @Model.AllTimeAttendancePercentage%</small>
+                            }
+                        </div>
+                        <i class="fas fa-chart-line fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Additional Stats -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-light">
+                <div class="card-body text-center py-2">
+                    <span class="text-muted">Late: </span>
+                    <strong class="text-warning">@Model.LateCount</strong>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-light">
+                <div class="card-body text-center py-2">
+                    <span class="text-muted">Excused: </span>
+                    <strong class="text-info">@Model.ExcusedCount</strong>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-light">
+                <div class="card-body text-center py-2">
+                    <span class="text-muted">Pending: </span>
+                    <strong class="text-secondary">@Model.PendingCount</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attendance Table -->
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="fas fa-clipboard-list"></i> Attendance History</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Class Date</th>
+                            <th>Time</th>
+                            <th>Course</th>
+                            <th>Schedule</th>
+                            <th>Status</th>
+                            <th>Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.ScheduleStudents.Any())
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center text-muted">
+                                    No attendance records found for this period.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var ss in Model.ScheduleStudents)
+                            {
+                                <tr>
+                                    <td>@(ss.Schedule?.StartTime.ToString("dd MMM yyyy") ?? "N/A")</td>
+                                    <td>@(ss.Schedule?.StartTime.ToString(@"HH\:mm") ?? "N/A")</td>
+                                    <td>@ss.Schedule?.Course?.CourseName</td>
+                                    <td>@ss.Schedule?.Title</td>
+                                    <td>
+                                        @switch (ss.Status)
+                                        {
+                                            case AttendanceStatus.Present:
+                                                <span class="badge bg-success">Present</span>
+                                                break;
+                                            case AttendanceStatus.Absent:
+                                                <span class="badge bg-danger">Absent</span>
+                                                break;
+                                            case AttendanceStatus.Late:
+                                                <span class="badge bg-warning">Late</span>
+                                                break;
+                                            case AttendanceStatus.Excused:
+                                                <span class="badge bg-info">Excused</span>
+                                                break;
+                                            case AttendanceStatus.Cancelled:
+                                                <span class="badge bg-secondary">Cancelled</span>
+                                                break;
+                                            default:
+                                                <span class="badge bg-secondary">Pending</span>
+                                                break;
+                                        }
+                                    </td>
+                                    <td>@ss.Notes</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
